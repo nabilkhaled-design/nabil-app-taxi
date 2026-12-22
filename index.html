@@ -692,6 +692,7 @@ async function postRide(){
   document.getElementById("btnPost").disabled = true;
   document.getElementById("btnPost").textContent = t("posting");
   try{
+    if(!S.token) S.token = "tk-" + Math.random().toString(36).slice(2) + Date.now().toString(36);
     const rows = await sbPost("taxi_rides", {
       name: name,
       destination: placeLabel(key, S.lang),
@@ -699,7 +700,8 @@ async function postRide(){
       seats: S.seats,
       leave_at: leaveAtISO(),
       note: "",
-      device: S.device
+      device: S.device,
+      token: S.token
     });
     S.name = name;
     LS.set("taxi.name", name);
