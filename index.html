@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>طاكسي معايا — Taxi</title>
+<style>
+  :root{
+    --bg:#f4f6f5; --card:#ffffff; --ink:#12211f; --muted:#5d6b68;
+    --brand:#0f766e; --brand-2:#0b5d57; --brand-soft:#e3f3f1;
+    --line:#dfe7e5; --warn:#b45309; --warn-soft:#fdf3e3; --danger:#b91c1c;
+    --radius:16px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI","Noto Naskh Arabic","Noto Sans Arabic",system-ui,-apple-system,Roboto,Arial,sans-serif;
+    font-size:17px; line-height:1.45}
+  body{padding-bottom:28px}
+  header{position:sticky;top:0;z-index:20;background:var(--brand);color:#fff;
+    padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+  header h1{font-size:19px;margin:0;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lang{display:flex;background:rgba(255,255,255,.18);border-radius:999px;padding:3px}
+  .lang button{border:0;background:transparent;color:#fff;font-size:15px;font-weight:700;
+    padding:7px 13px;border-radius:999px;min-height:38px}
+  .lang button.on{background:#fff;color:var(--brand-2)}
+  main{max-width:620px;margin:0 auto;padding:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px;margin-bottom:13px}
+  .card h2{font-size:17px;margin:0 0 11px;font-weight:700}
+  label{display:block;font-size:15px;font-weight:600;color:var(--muted);margin:0 0 6px}
+  input[type=text],input[type=number],input[type=time],textarea{
+    width:100%;font:inherit;font-size:17px;padding:13px 12px;border:1.5px solid var(--line);
+    border-radius:12px;background:#fff;color:var(--ink);min-height:52px}
+  input:focus,textarea:focus{outline:2px solid var(--brand);border-color:var(--brand)}
+  textarea{min-height:56px;resize:vertical}
+  .field{margin-bottom:13px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+  .chip{border:1.5px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-size:15px;
+    padding:10px 13px;border-radius:999px;min-height:44px}
+  .chip.on{background:var(--brand-soft);border-color:var(--brand);color:var(--brand-2);font-weight:700}
+  .stepper{display:flex;align-items:center;gap:12px}
+  .stepper button{width:56px;height:56px;border-radius:14px;border:1.5px solid var(--line);
+    background:#fff;font-size:26px;font-weight:700;color:var(--brand-2);line-height:1}
+  .stepper .val{font-size:24px;font-weight:800;min-width:44px;text-align:center}
+  .btn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font:inherit;font-size:19px;
+    font-weight:800;background:var(--brand);color:#fff;min-height:58px;margin-top:6px}
+  .btn:disabled{opacity:.5}
+  .btn.ghost{background:#fff;color:var(--brand-2);border:1.5px solid var(--brand)}
+  .btn.small{font-size:16px;padding:12px;min-height:48px;width:auto;display:inline-block}
+  .muted{color:var(--muted);font-size:14.5px}
+  .row{display:flex;align-items:center;gap:10px}
+  .ride{display:block;width:100%;text-align:start;background:#fff;border:1.5px solid var(--line);
+    border-radius:14px;padding:13px;margin-bottom:9px;font:inherit;color:inherit}
+  .ride:active{border-color:var(--brand)}
+  .ride .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .ride .who{font-weight:800;font-size:17px}
+  .ride .ago{font-size:13.5px;color:var(--muted)}
+  .ride .meta{font-size:15px;color:var(--muted);margin-top:4px}
+  .pill{display:inline-block;background:var(--brand-soft);color:var(--brand-2);border-radius:999px;
+    padding:2px 10px;font-size:13.5px;font-weight:700}
+  .mine{border-color:var(--brand);background:var(--brand-soft)}
+  .empty{text-align:center;color:var(--muted);padding:18px 6px}
+  .empty .big{font-size:34px;margin-bottom:6px}
+  .banner{background:var(--warn-soft);color:var(--warn);border:1px solid #f0d9b5;border-radius:12px;
+    padding:11px 13px;font-size:15px;margin-bottom:12px}
+  .banner.err{background:#fdeaea;color:var(--danger);border-color:#f3c6c6}
+  /* chat */
+  #roomView{display:none}
+  .roomhead{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .roomhead .back{width:48px;height:48px;border-radius:12px;border:1.5px solid var(--line);
+    background:#fff;font-size:22px;color:var(--brand-2)}
+  .chatbox{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:12px;
+    height:52vh;min-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+  .msg{max-width:82%;padding:10px 13px;border-radius:14px;font-size:16px;word-wrap:break-word;white-space:pre-wrap}
+  .msg.them{background:#eef2f1;align-self:flex-start;border-end-start-radius:4px}
+  .msg.me{background:var(--brand);color:#fff;align-self:flex-end;border-end-end-radius:4px}
+  .msg .t{display:block;font-size:11.5px;opacity:.7;margin-top:3px}
+  .msg.sys{align-self:center;background:transparent;color:var(--muted);font-size:13.5px;max-width:100%;text-align:center}
+  .sendrow{display:flex;gap:8px;margin-top:10px}
+  .sendrow input{flex:1}
+  .sendrow button{width:62px;border:0;border-radius:12px;background:var(--brand);color:#fff;font-size:22px;min-height:52px}
+  .fare .line{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--line);font-size:16px}
+  .fare .line:last-child{border-bottom:0}
+  .fare .big{font-size:21px;font-weight:800;color:var(--brand-2)}
+  footer{max-width:620px;margin:0 auto;padding:4px 14px 20px;color:var(--muted);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">🚕 طاكسي معايا</h1>
+  <div class="lang">
+    <button id="btnAr" class="on" type="button">عربية</button>
+    <button id="btnFr" type="button">FR</button>
+  </div>
+</header>
+
+<main>
+  <div id="netBanner" class="banner err" style="display:none"></div>
+
+  <!-- HOME -->
+  <div id="homeView">
+    <div id="myRideCard"></div>
+
+    <div class="card" id="postCard">
+      <h2 id="postTitle">علن على الطريق</h2>
+      <div class="field">
+        <label id="lblName" for="inName">سميتك</label>
+        <input type="text" id="inName" maxlength="24" autocomplete="name">
+      </div>
+      <div class="field">
+        <label id="lblDest" for="inDest">فين غادي؟</label>
+        <input type="text" id="inDest" maxlength="60" placeholder="مثلا: حمرية" autocomplete="off">
+        <div class="chips" id="destChips"></div>
+      </div>
+      <div class="field">
+        <label id="lblSeats">شحال من بلاصة</label>
+        <div class="stepper">
+          <button type="button" id="seatMinus">−</button>
+          <div class="val" id="seatVal">1</div>
+          <button type="button" id="seatPlus">+</button>
+        </div>
+      </div>
+      <div class="field">
+        <label id="lblWhen">امتى؟</label>
+        <div class="chips" id="whenChips"></div>
+      </div>
+      <button class="btn" id="btnPost" type="button">علن</button>
+      <p class="muted" id="postHint" style="margin:10px 0 0"></p>
+    </div>
+
+    <div class="card">
+      <h2 id="listTitle">الناس اللي غاديين نفس الاتجاه</h2>
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <span class="muted" id="lastUpdate"></span>
+        <button class="chip" id="btnRefresh" type="button" style="min-height:40px;padding:7px 12px">↻</button>
+      </div>
+      <div id="rideList"></div>
+    </div>
+  </div>
+
+  <!-- ROOM -->
+  <div id="roomView">
+    <div class="roomhead">
+      <button class="back" id="btnBack" type="button">→</button>
+      <div style="flex:1">
+        <div style="font-weight:800;font-size:18px" id="roomName"></div>
+        <div class="muted" id="roomMeta"></div>
+      </div>
+    </div>
+
+    <div class="card fare" id="fareCard">
+      <h2 id="fareTitle">قسمو الطاكسي</h2>
+      <div class="row" style="gap:8px;margin-bottom:10px">
+        <input type="number" id="inFare" inputmode="decimal" min="0" step="0.5" placeholder="0" style="flex:1">
+        <input type="number" id="inPeople" inputmode="numeric" min="1" max="12" step="1" style="width:86px">
+        <button class="btn small" id="btnSplit" type="button" style="margin:0">قسّم</button>
+      </div>
+      <div id="fareOut"></div>
+    </div>
+
+    <div class="card" style="padding:10px">
+      <div class="chatbox" id="chatBox"></div>
+      <div class="sendrow">
+        <input type="text" id="inMsg" maxlength="300" autocomplete="off">
+        <button id="btnSend" type="button">➤</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer id="footNote"></footer>
+
+<script>
+"use strict";
+
+/* ---------- backend ---------- */
+const SB_URL = "https://davlcrbdknanmtyxakei.supabase.co";
+const SB_KEY = "sb_publishable_5KnWM23fT6skCj6WG_GUZw_4M_DrJbl";
+
+const REST = SB_URL + "/rest/v1/";
+const FETCH_TIMEOUT = 7000;
+function fetchT(url, opts){
+  const ctl = new AbortController();
+  const id = setTimeout(() => ctl.abort(), FETCH_TIMEOUT);
+  return fetch(url, Object.assign({}, opts || {}, {signal: ctl.signal}))
+    .finally(() => clearTimeout(id));
+}
+const BUSY = {rides:false, msgs:false};
+function sbHeaders(extra){
+  return Object.assign({
+    "apikey": SB_KEY,
+    "Authorization": "Bearer " + SB_KEY,
+    "Content-Type": "application/json"
+  }, extra || {});
+}
+async function sbGet(path){
+  const r = await fetchT(REST + path, {headers: sbHeaders(), cache:"no-store"});
+  if(!r.ok) throw new Error("GET " + r.status + " " + (await r.text()).slice(0,200));
+  return r.json();
+}
+async function sbPost(path, body){
+  const r = await fetchT(REST + path, {
+    method:"POST",
+    headers: sbHeaders({"Prefer":"return=representation"}),
+    body: JSON.stringify(body)
+  });
+  if(!r.ok) throw new Error("POST " + r.status + " " + (await r.text()).slice(0,200));
+  return r.json();
+}
+async function sbPatch(path, body){
+  const r = await fetchT(REST + path, {
+    method:"PATCH",
+    headers: sbHeaders({"Prefer":"return=representation"}),
+    body: JSON.stringify(body)
+  });
+  if(!r.ok) throw new Error("PATCH " + r.status + " " + (await r.text()).slice(0,200));
+  return r.json();
+}
+
+/* ---------- texts ---------- */
+const T = {
+  ar: {
+    dir:"rtl", title:"🚕 طاكسي معايا",
+    postTitle:"علن على الطريق",
+    lblName:"سميتك", lblDest:"فين غادي؟", lblSeats:"شحال من بلاصة", lblWhen:"امتى؟",
+    destPh:"مثلا: حمرية",
+    post:"علن", posting:"كنعلن…",
+    postHint:"الإعلان كيتسالى بوحدو بعد ساعتين.",
+    listTitle:"الناس اللي غاديين نفس الاتجاه",
+    lastUpdate:"", refresh:"↻",
+    emptyTitle:"ما كاين حتى واحد دابا",
+    emptyBody:"علن نتا الأول، ومن بعد شوف شكون زاد معاك. القائمة كتتجدد بوحدها.",
+    emptyNoDest:"كتب فين غادي باش نشوفو شكون غادي معاك.",
+    mine:"إعلانك", cancel:"حيد الإعلان",
+    seatsOne:"بلاصة وحدة", seatsMany:"بلاصات",
+    at:"على", now:"دابا", in15:"+15 د", in30:"+30 د", in60:"+1 س", pickTime:"وقت آخر",
+    agoNow:"دابا", agoMin:"قبل {n} د", agoHour:"قبل {n} س",
+    roomTitle:"الغرفة", roomMeta:"{seats} · {when}",
+    fareTitle:"قسمو الطاكسي", farePh:"المجموع", split:"قسّم",
+    fareTotal:"المجموع", farePeople:"عدد الناس", fareEach:"على كل واحد",
+    fareMine:"نصيبك ({n} بلاصة)", fareTheirs:"نصيب الآخرين",
+    fareNeed:"كتب المجموع أولا.", fareWait:"…",
+    msgPh:"كتب رسالة…", send:"➤",
+    msgYou:"نتا", msgThem:"هو/هي",
+    chatEmpty:"بدا الكلام: قولو فين كتسناك.",
+    sysFare:"{name} قسم الطاكسي: {total} درهم، {each} درهم للواحد",
+    back:"→", net:"ما قدرناش نتصلو بالسيرفر. تشيك على الإنترنت.",
+    foot:"نسخة تجريبية بلا حساب: كل واحد عندو الرابط كيقدر يشوف الإعلانات ويكتب. الإعلانات كتمحي بوحدها بعد ساعتين.",
+    needName:"كتب سميتك أولا.", needDest:"كتب فين غادي.",
+    posted:"تنشر إعلانك.", postFail:"ما تنشرش. عاود جرب.",
+    left:"خرج من الغرفة", you:"نتا"
+  },
+  fr: {
+    dir:"ltr", title:"🚕 Taxi ensemble",
+    postTitle:"Publier un trajet",
+    lblName:"Ton nom", lblDest:"Tu vas où ?", lblSeats:"Nombre de places", lblWhen:"Quand ?",
+    destPh:"Ex : Hamria",
+    post:"Publier", posting:"Publication…",
+    postHint:"L'annonce expire toute seule au bout de 2 heures.",
+    listTitle:"Les gens qui vont dans la même direction",
+    lastUpdate:"", refresh:"↻",
+    emptyTitle:"Personne pour l'instant",
+    emptyBody:"Publie en premier, puis regarde qui te rejoint. La liste se met à jour toute seule.",
+    emptyNoDest:"Indique ta destination pour voir qui va au même endroit.",
+    mine:"Ton annonce", cancel:"Supprimer",
+    seatsOne:"1 place", seatsMany:"places",
+    at:"à", now:"Maintenant", in15:"+15 min", in30:"+30 min", in60:"+1 h", pickTime:"Autre heure",
+    agoNow:"à l'instant", agoMin:"il y a {n} min", agoHour:"il y a {n} h",
+    roomTitle:"Salon", roomMeta:"{seats} · {when}",
+    fareTitle:"Partager le taxi", farePh:"Total", split:"Partager",
+    fareTotal:"Total", farePeople:"Personnes", fareEach:"Par personne",
+    fareMine:"Ta part ({n} places)", fareTheirs:"Part des autres",
+    fareNeed:"Saisis d'abord le total.", fareWait:"…",
+    msgPh:"Écris un message…", send:"➤",
+    msgYou:"Toi", msgThem:"L'autre",
+    chatEmpty:"Commence : dis où tu l'attends.",
+    sysFare:"{name} a partagé le taxi : {total} DH, {each} DH par personne",
+    back:"→", net:"Impossible de joindre le serveur. Vérifie la connexion.",
+    foot:"Version d'essai sans compte : toute personne qui a le lien peut voir et publier. Les annonces expirent au bout de 2 heures.",
+    needName:"Écris ton nom.", needDest:"Indique ta destination.",
+    posted:"Annonce publiée.", postFail:"Ça n'a pas marché. Réessaie.",
+    left:"Salon quitté", you:"Toi"
+  }
+};
+
+const PLACES = [
+  {key:"hamria",   ar:"حمرية",          fr:"Hamria",           a:["حمرية","hamria","الحي الجديد","ville nouvelle","حي حمرية","الحمرية"]},
+  {key:"medina",   ar:"المدينة القديمة", fr:"Médina",           a:["المدينة","المدينة القديمة","مدينة","medina","mdina","vieille ville"]},
+  {key:"gare",     ar:"المحطة الطرقية",  fr:"Gare routière",    a:["المحطة الطرقية","المحطة","محطة الطوبيسات","gare routiere","gare routière","ctm"]},
+  {key:"oncf",     ar:"محطة القطار",     fr:"Gare ONCF",        a:["محطة القطار","القطار","oncf","gare oncf","train","gare"]},
+  {key:"univ",     ar:"الجامعة",         fr:"Université",       a:["الجامعة","جامعة","universite","université","umi","كلية","fac"]},
+  {key:"marjane",  ar:"مرجان",           fr:"Marjane",          a:["مرجان","marjane","مول","mall","كاريوناج"]},
+  {key:"hopital",  ar:"المستشفى",        fr:"Hôpital",          a:["المستشفى","مستشفى","hopital","hôpital","محمد الخامس"]},
+  {key:"aeroport", ar:"المطار",          fr:"Aéroport Fès-Saïss", a:["المطار","مطار","aeroport","aéroport","saiss","saïss","fes saiss"]},
+  {key:"sidibaba", ar:"سيدي بابا",       fr:"Sidi Baba",        a:["سيدي بابا","sidi baba","سيدي سعيد"]},
+  {key:"toulal",   ar:"تولال",           fr:"Toulal",           a:["تولال","toulal","البساتين","بساتين"]},
+  {key:"routefes", ar:"طريق فاس",        fr:"Route de Fès",     a:["طريق فاس","route de fes","route de fès"]},
+  {key:"fes",      ar:"فاس",             fr:"Fès",              a:["فاس","fes","fès","فاس المدينة","vieux fes"]}
+];
+
+function norm(s){
+  return (s||"").toString().toLowerCase()
+    .replace(/[\u064B-\u0652\u0670\u0640]/g,"")
+    .replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي")
+    .replace(/[^\p{L}\p{N}]+/gu," ").trim();
+}
+function placeKey(input){
+  const n = norm(input);
+  if(!n) return "";
+  for(const p of PLACES){
+    for(const alias of p.a){ if(norm(alias) === n) return p.key; }
+  }
+  for(const p of PLACES){
+    for(const alias of p.a){
+      const na = norm(alias);
+      if(na.length > 3 && (n.includes(na) || na.includes(n))) return p.key;
+    }
+  }
+  return "x:" + n;
+}
+function placeLabel(key, lang){
+  const p = PLACES.find(p => p.key === key);
+  return p ? p[lang] : (key.startsWith("x:") ? key.slice(2) : key);
+}
+
+/* ---------- state ---------- */
+const MEM = {};
+const LS = {
+  get(k, d){
+    try{ const v = localStorage.getItem(k); if(v !== null) return v; }catch(e){}
+    return (k in MEM) ? MEM[k] : d;
+  },
+  set(k, v){
+    MEM[k] = v;
+    try{ localStorage.setItem(k, v); }catch(e){}
+  }
+};
+const S = {
+  lang: LS.get("taxi.lang", "ar"),
+  device: LS.get("taxi.device", ""),
+  name: LS.get("taxi.name", ""),
+  seats: 1,
+  whenMin: 0,
+  customTime: "",
+  myRide: null,
+  rides: [],
+  dest: "",
+  room: null,
+  msgs: [],
+  lastFare: null,
+  lastMsgCount: -1,
+  busy: false,
+  err: ""
+};
+if(!S.device){
+  S.device = "d-" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+  LS.set("taxi.device", S.device);
+}
+function t(k){ return (T[S.lang] && T[S.lang][k] !== undefined) ? T[S.lang][k] : (T.ar[k] || k); }
+function fmt(str, vars){
+  return String(str).replace(/\{(\w+)\}/g, (m, k) => (vars && vars[k] !== undefined) ? vars[k] : m);
+}
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function seatsText(n){
+  if(n === 1) return t("seatsOne");
+  return n + " " + t("seatsMany");
+}
+function hhmm(iso){
+  const d = new Date(iso);
+  return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+}
+function agoText(iso){
+  const mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  if(mins < 1) return t("agoNow");
+  if(mins < 60) return fmt(t("agoMin"), {n: mins});
+  return fmt(t("agoHour"), {n: Math.round(mins / 60)});
+}
+function money(n){
+  const v = Math.round(n * 100) / 100;
+  return (Number.isInteger(v) ? String(v) : v.toFixed(2));
+}
+function leaveAtISO(){
+  if(S.whenMin > 0) return new Date(Date.now() + S.whenMin * 60000).toISOString();
+  if(S.customTime){
+    const [h, m] = S.customTime.split(":").map(Number);
+    const d = new Date();
+    d.setHours(h || 0, m || 0, 0, 0);
+    if(d.getTime() < Date.now() - 60000) d.setDate(d.getDate() + 1);
+    return d.toISOString();
+  }
+  return new Date().toISOString();
+}
+
+/* ---------- render: header/lang ---------- */
+function applyLang(){
+  document.documentElement.lang = S.lang;
+  document.documentElement.dir = T[S.lang].dir;
+  document.getElementById("title").textContent = t("title");
+  document.getElementById("btnAr").className = S.lang === "ar" ? "on" : "";
+  document.getElementById("btnFr").className = S.lang === "fr" ? "on" : "";
+  document.getElementById("postTitle").textContent = t("postTitle");
+  document.getElementById("lblName").textContent = t("lblName");
+  document.getElementById("lblDest").textContent = t("lblDest");
+  document.getElementById("lblSeats").textContent = t("lblSeats");
+  document.getElementById("lblWhen").textContent = t("lblWhen");
+  document.getElementById("inDest").placeholder = t("destPh");
+  document.getElementById("btnPost").textContent = t("post");
+  document.getElementById("postHint").textContent = t("postHint");
+  document.getElementById("listTitle").textContent = t("listTitle");
+  document.getElementById("btnRefresh").textContent = t("refresh");
+  document.getElementById("fareTitle").textContent = t("fareTitle");
+  document.getElementById("inFare").placeholder = t("farePh");
+  document.getElementById("inPeople").placeholder = t("farePeople");
+  document.getElementById("btnSplit").textContent = t("split");
+  document.getElementById("inMsg").placeholder = t("msgPh");
+  document.getElementById("btnSend").textContent = t("send");
+  document.getElementById("footNote").textContent = t("foot");
+  document.getElementById("inName").value = S.name;
+  document.getElementById("inName").placeholder = t("lblName");
+  renderChips();
+  renderMyRide();
+  renderList();
+  renderRoom();
+}
+
+function renderChips(){
+  const dc = document.getElementById("destChips");
+  const cur = placeKey(S.dest);
+  dc.innerHTML = PLACES.map(p =>
+    '<button type="button" class="chip' + (cur === p.key ? " on" : "") + '" data-dest="' + p.key + '">' +
+    esc(p[S.lang]) + "</button>").join("");
+
+  const wc = document.getElementById("whenChips");
+  const opts = [
+    {v:0, label:t("now")},
+    {v:15, label:t("in15")},
+    {v:30, label:t("in30")},
+    {v:60, label:t("in60")}
+  ];
+  let html = opts.map(o =>
+    '<button type="button" class="chip' + (S.whenMin === o.v && !S.customTime ? " on" : "") +
+    '" data-when="' + o.v + '">' + esc(o.label) + "</button>").join("");
+  html += '<input type="time" id="inTime" value="' + esc(S.customTime) + '" style="width:auto;min-height:44px;padding:8px 10px;border-radius:999px">';
+  wc.innerHTML = html;
+  const timeEl = document.getElementById("inTime");
+  if(timeEl){
+    timeEl.addEventListener("change", () => {
+      S.customTime = timeEl.value;
+      if(S.customTime) S.whenMin = 0;
+      renderChips();
+    });
+  }
+  document.getElementById("seatVal").textContent = S.seats;
+}
+
+/* ---------- home ---------- */
+function renderMyRide(){
+  const box = document.getElementById("myRideCard");
+  if(!S.myRide){ box.innerHTML = ""; return; }
+  const r = S.myRide;
+  box.innerHTML =
+    '<div class="card">' +
+      '<div class="row" style="justify-content:space-between">' +
+        '<span class="pill">' + esc(t("mine")) + "</span>" +
+        '<span class="muted">' + esc(hhmm(r.leave_at)) + "</span>" +
+      "</div>" +
+      '<div style="font-weight:800;font-size:19px;margin:8px 0 2px">' + esc(placeLabel(r.dest_key, S.lang)) + "</div>" +
+      '<div class="muted">' + esc(r.name) + " · " + esc(seatsText(r.seats)) + "</div>" +
+      '<button class="btn ghost small" id="btnCancel" type="button" style="margin-top:11px;width:100%">' + esc(t("cancel")) + "</button>" +
+    "</div>";
+  const b = document.getElementById("btnCancel");
+  if(b) b.addEventListener("click", cancelRide);
+}
+
+function renderList(){
+  const box = document.getElementById("rideList");
+  const key = placeKey(S.dest);
+  const mineId = S.myRide ? S.myRide.id : null;
+  const others = S.rides.filter(r => r.id !== mineId);
+
+  document.getElementById("lastUpdate").textContent =
+    S.rides.length ? "" : "";
+
+  if(!key){
+    box.innerHTML = '<div class="empty"><div class="big">🧭</div>' + esc(t("emptyNoDest")) + "</div>";
+    return;
+  }
+  const same = others.filter(r => r.dest_key === key)
+    .sort((a, b) => new Date(a.leave_at) - new Date(b.leave_at));
+
+  if(!same.length){
+    box.innerHTML = '<div class="empty"><div class="big">🕐</div><strong>' + esc(t("emptyTitle")) +
+      "</strong><br>" + esc(t("emptyBody")) + "</div>";
+    return;
+  }
+  box.innerHTML = same.map(r =>
+    '<button class="ride" type="button" data-ride="' + esc(r.id) + '">' +
+      '<div class="top"><span class="who">' + esc(r.name) + "</span>" +
+      '<span class="ago">' + esc(agoText(r.created_at)) + "</span></div>" +
+      '<div class="meta"><span class="pill">' + esc(seatsText(r.seats)) + "</span> · " +
+      esc(t("at")) + " " + esc(hhmm(r.leave_at)) + "</div>" +
+      (r.note ? '<div class="meta">' + esc(r.note) + "</div>" : "") +
+    "</button>").join("");
+  box.querySelectorAll("[data-ride]").forEach(el => {
+    el.addEventListener("click", () => openRoom(el.getAttribute("data-ride")));
+  });
+}
+
+/* ---------- room ---------- */
+function roomId(a, b){ return [a, b].sort().join("_"); }
+
+function openRoom(otherId){
+  if(!S.myRide){ alert(S.lang === "ar" ? "علن أولا باش تقدر تهضر معاه." : "Publie d'abord pour discuter."); return; }
+  const other = S.rides.find(r => r.id === otherId);
+  if(!other) return;
+  S.room = {id: roomId(S.myRide.id, other.id), other: other, lastCount: -1};
+  S.msgs = [];
+  S.lastFare = null;
+  document.getElementById("homeView").style.display = "none";
+  document.getElementById("roomView").style.display = "block";
+  renderRoom();
+  const ip = document.getElementById("inPeople");
+  if(ip) ip.value = Math.max(1, Number(S.myRide.seats) + Number(other.seats));
+  loadMessages(true);
+  window.scrollTo(0, 0);
+}
+
+function closeRoom(){
+  S.room = null;
+  S.msgs = [];
+  document.getElementById("roomView").style.display = "none";
+  document.getElementById("homeView").style.display = "block";
+  refreshRides();
+}
+
+function renderRoom(){
+  const v = document.getElementById("roomView");
+  if(!S.room){ v.style.display = "none"; return; }
+  const o = S.room.other;
+  document.getElementById("roomName").textContent = o.name;
+  document.getElementById("roomMeta").textContent =
+    placeLabel(o.dest_key, S.lang) + " · " + seatsText(o.seats) + " · " + t("at") + " " + hhmm(o.leave_at);
+
+  const box = document.getElementById("chatBox");
+  if(!S.msgs.length){
+    box.innerHTML = '<div class="msg sys">' + esc(t("chatEmpty")) + "</div>";
+  } else {
+    box.innerHTML = S.msgs.map(m => {
+      if(m.kind === "fare"){
+        let f = {};
+        try{ f = JSON.parse(m.body); }catch(e){}
+        return '<div class="msg sys">' + esc(fmt(t("sysFare"), {
+          name: m.name || "",
+          total: money(Number(f.total) || 0),
+          each: money(Number(f.each) || 0)
+        })) + "</div>";
+      }
+      const mine = m.sender === S.device;
+      return '<div class="msg ' + (mine ? "me" : "them") + '">' + esc(m.body) +
+        '<span class="t">' + esc(hhmm(m.created_at)) + "</span></div>";
+    }).join("");
+  }
+  box.scrollTop = box.scrollHeight;
+
+  // fare
+  const fare = S.msgs.filter(m => m.kind === "fare").pop();
+  const out = document.getElementById("fareOut");
+  if(fare){
+    let f = {};
+    try{ f = JSON.parse(fare.body); }catch(e){}
+    const total = Number(f.total) || 0;
+    const people = Number(f.people) || 1;
+    const each = total / people;
+    const mySeats = S.myRide ? S.myRide.seats : 1;
+    const theirSeats = Math.max(0, people - mySeats);
+    out.innerHTML =
+      '<div class="line"><span>' + esc(t("fareTotal")) + '</span><span class="big">' + money(total) + " DH</span></div>" +
+      '<div class="line"><span>' + esc(t("farePeople")) + "</span><span>" + people + "</span></div>" +
+      '<div class="line"><span>' + esc(t("fareEach")) + '</span><span class="big">' + money(each) + " DH</span></div>" +
+      '<div class="line"><span>' + esc(fmt(t("fareMine"), {n: mySeats})) + "</span><span>" + money(each * mySeats) + " DH</span></div>" +
+      '<div class="line"><span>' + esc(t("fareTheirs")) + "</span><span>" + money(each * theirSeats) + " DH</span></div>";
+    document.getElementById("inFare").value = total;
+  } else {
+    out.innerHTML = "";
+  }
+}
+
+async function loadMessages(scroll){
+  if(!S.room || BUSY.msgs) return;
+  BUSY.msgs = true;
+  try{
+    const rows = await sbGet("taxi_messages?room=eq." + encodeURIComponent(S.room.id) +
+      "&select=*&order=created_at.asc&limit=200");
+    S.msgs = rows;
+    const box = document.getElementById("chatBox");
+    const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+    renderRoom();
+    if(scroll || atBottom) box.scrollTop = box.scrollHeight;
+    setNet(false);
+  }catch(e){
+    setNet(true);
+  }finally{
+    BUSY.msgs = false;
+  }
+}
+
+async function sendMessage(text){
+  if(!S.room || !S.myRide) return;
+  const body = (text || "").trim();
+  if(!body) return;
+  try{
+    await sbPost("taxi_messages", {
+      room: S.room.id,
+      ride_id: S.myRide.id,
+      sender: S.device,
+      name: S.myRide.name,
+      body: body,
+      kind: "text"
+    });
+    await loadMessages(true);
+  }catch(e){ setNet(true); }
+}
+
+async function splitFare(){
+  if(!S.room || !S.myRide) return;
+  const total = Number(document.getElementById("inFare").value);
+  if(!(total > 0)){ alert(t("fareNeed")); return; }
+  const peopleEl = document.getElementById("inPeople");
+  const defPeople = Math.max(1, Number(S.myRide.seats) + Number(S.room.other.seats));
+  const people = Math.min(12, Math.max(1, Math.round(Number(peopleEl.value) || defPeople)));
+  const each = Math.round((total / people) * 100) / 100;
+  try{
+    await sbPost("taxi_messages", {
+      room: S.room.id,
+      ride_id: S.myRide.id,
+      sender: S.device,
+      name: S.myRide.name,
+      body: JSON.stringify({total: total, people: people, each: each}),
+      kind: "fare"
+    });
+    await loadMessages(true);
+  }catch(e){ setNet(true); }
+}
+
+/* ---------- data ---------- */
+function setNet(off){
+  const b = document.getElementById("netBanner");
+  if(off){ b.textContent = t("net"); b.style.display = "block"; }
+  else { b.style.display = "none"; }
+}
+
+async function refreshRides(){
+  if(BUSY.rides) return;
+  BUSY.rides = true;
+  try{
+    const nowISO = new Date().toISOString();
+    const rows = await sbGet("taxi_rides?expires_at=gt." + encodeURIComponent(nowISO) +
+      "&select=*&order=leave_at.asc&limit=200");
+    S.rides = rows;
+    // my ride still alive?
+    if(S.myRide){
+      const mine = rows.find(r => r.id === S.myRide.id);
+      if(mine) S.myRide = mine;
+      else { S.myRide = null; }
+    }
+    renderMyRide();
+    renderList();
+    if(S.room){
+      const o = rows.find(r => r.id === S.room.other.id);
+      if(o) S.room.other = o;
+      else { closeRoom(); return; }
+      renderRoom();
+    }
+    setNet(false);
+  }catch(e){
+    setNet(true);
+  }finally{
+    BUSY.rides = false;
+  }
+}
+
+async function postRide(){
+  if(S.busy) return;
+  const name = document.getElementById("inName").value.trim();
+  const destRaw = document.getElementById("inDest").value.trim();
+  if(!name){ alert(t("needName")); return; }
+  if(!destRaw){ alert(t("needDest")); return; }
+  const key = placeKey(destRaw);
+  S.busy = true;
+  document.getElementById("btnPost").disabled = true;
+  document.getElementById("btnPost").textContent = t("posting");
+  try{
+    const rows = await sbPost("taxi_rides", {
+      name: name,
+      destination: placeLabel(key, S.lang),
+      dest_key: key,
+      seats: S.seats,
+      leave_at: leaveAtISO(),
+      note: "",
+      device: S.device
+    });
+    S.name = name;
+    LS.set("taxi.name", name);
+    S.myRide = rows[0];
+    if(S.myRide && S.myRide.id){
+      try{ history.replaceState(null, "", "#r=" + S.myRide.id + "&t=" + encodeURIComponent(S.myRide.token || "")); }catch(e){}
+    }
+    document.getElementById("postCard").style.display = "none";
+    renderMyRide();
+    await refreshRides();
+  }catch(e){
+    setNet(true);
+  }finally{
+    S.busy = false;
+    document.getElementById("btnPost").disabled = false;
+    document.getElementById("btnPost").textContent = t("post");
+  }
+}
+
+async function cancelRide(){
+  if(!S.myRide) return;
+  try{
+    await fetchT(REST + "taxi_rides?id=eq." + encodeURIComponent(S.myRide.id) +
+      "&token=eq." + encodeURIComponent(S.myRide.token || ""), {
+      method:"DELETE",
+      headers: sbHeaders({"Prefer":"return=minimal"})
+    });
+    S.myRide = null;
+    document.getElementById("postCard").style.display = "block";
+    renderMyRide();
+    await refreshRides();
+  }catch(e){ setNet(true); }
+}
+
+/* ---------- wiring ---------- */
+document.getElementById("btnAr").addEventListener("click", () => { S.lang = "ar"; LS.set("taxi.lang","ar"); applyLang(); });
+document.getElementById("btnFr").addEventListener("click", () => { S.lang = "fr"; LS.set("taxi.lang","fr"); applyLang(); });
+
+document.getElementById("inName").addEventListener("input", e => { S.name = e.target.value; LS.set("taxi.name", S.name); });
+document.getElementById("inDest").addEventListener("input", e => { S.dest = e.target.value; renderChips(); renderList(); });
+
+document.getElementById("destChips").addEventListener("click", e => {
+  const b = e.target.closest("[data-dest]");
+  if(!b) return;
+  const key = b.getAttribute("data-dest");
+  S.dest = placeLabel(key, S.lang);
+  document.getElementById("inDest").value = S.dest;
+  renderChips();
+  renderList();
+});
+
+document.getElementById("whenChips").addEventListener("click", e => {
+  const b = e.target.closest("[data-when]");
+  if(!b) return;
+  S.whenMin = Number(b.getAttribute("data-when"));
+  S.customTime = "";
+  renderChips();
+});
+
+document.getElementById("seatMinus").addEventListener("click", () => { S.seats = Math.max(1, S.seats - 1); renderChips(); });
+document.getElementById("seatPlus").addEventListener("click", () => { S.seats = Math.min(6, S.seats + 1); renderChips(); });
+
+document.getElementById("btnPost").addEventListener("click", postRide);
+document.getElementById("btnRefresh").addEventListener("click", refreshRides);
+document.getElementById("btnBack").addEventListener("click", closeRoom);
+document.getElementById("btnSend").addEventListener("click", () => {
+  const el = document.getElementById("inMsg");
+  const v = el.value;
+  el.value = "";
+  sendMessage(v);
+});
+document.getElementById("inMsg").addEventListener("keydown", e => {
+  if(e.key === "Enter"){
+    e.preventDefault();
+    const el = e.target;
+    const v = el.value;
+    el.value = "";
+    sendMessage(v);
+  }
+});
+document.getElementById("btnSplit").addEventListener("click", splitFare);
+
+/* restore my ride after a reload */
+async function restoreFromHash(){
+  const h = location.hash || "";
+  const m = h.match(/r=([0-9a-f-]{36})/);
+  if(!m) return;
+  try{
+    const rows = await sbGet("taxi_rides?id=eq." + encodeURIComponent(m[1]) + "&select=*");
+    if(rows && rows[0]){
+      S.myRide = rows[0];
+      S.name = rows[0].name || S.name;
+      LS.set("taxi.name", S.name);
+      S.device = rows[0].device || S.device;
+      LS.set("taxi.device", S.device);
+      S.dest = placeLabel(rows[0].dest_key, S.lang);
+      document.getElementById("inName").value = S.name;
+      document.getElementById("inDest").value = S.dest;
+      document.getElementById("postCard").style.display = "none";
+      renderMyRide(); renderList();
+    }
+  }catch(e){}
+}
+
+/* boot */
+applyLang();
+restoreFromHash();
+document.getElementById("inDest").value = S.dest;
+refreshRides();
+document.addEventListener("visibilitychange", () => {
+  if(document.visibilityState !== "visible") return;
+  if(S.room) loadMessages(true); else refreshRides();
+});
+setInterval(() => { if(!S.room) refreshRides(); }, 5000);
+setInterval(() => { if(S.room) loadMessages(false); }, 2500);
+</script>
+</body>
+</html>
